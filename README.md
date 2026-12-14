@@ -9,9 +9,11 @@ A lightweight, portable, and POSIX-compliant shell script that extracts printabl
 
 - Highly Portable: Written in POSIX-compliant shell, ensuring it runs on a wide variety of Unix-like systems out of the box.
 
-- Dependency-Light: Intelligently uses `tr`, `perl`, or `sed` for its core logic—tools that are available on almost any system.
+- Dependency-Light: Uses `awk` and the first of `tr`, `perl`, `sed` or `od` that works on the system, so it also runs where `tr` is missing (VMware ESXi, old BusyBox devices).
 
-- Standard `strings` Functionality: Emulates the core features of the standard strings command.
+- Standard `strings` Output: The same lines as `strings -a` in the C locale: runs of printable ASCII characters and TAB.
+
+- Reliable Exit Status: A file that cannot be read gives a message and exit status 1, after the other files are read.
 
 - Flexible Input: Reads from multiple files or standard input (`stdin`), making it perfect for use in command-line pipelines.
 
@@ -96,6 +98,13 @@ _Example Output:_
 /bin/bash: GCC: (GNU) 11.2.0
 /bin/zsh: /lib64/ld-linux-x86-64.so.2
 /bin/zsh: zsh
+```
+
+## Tests
+
+```bash
+sh tests/run.sh          # with sh
+sh tests/run.sh bash     # with another shell
 ```
 
 ## 🤝 Contributing
