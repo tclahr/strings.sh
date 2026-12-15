@@ -4,14 +4,15 @@
 # The output is that of "strings -a" in the C locale: the runs of at least N printable bytes
 # (octal 040 to 176, and TAB), one per line. Every other byte ends a run.
 # It is written for the old shells too (Bourne, ksh88, ash): no $( ), no "if !", no "read -r".
-# shellcheck disable=SC2006,SC2016
+# expr and the x prefix are for the old shells: no $(( )), no ${var#?}, test "x$a" = x-
+# shellcheck disable=SC2006,SC2016,SC2003,SC2268
 
 LC_ALL=C
 export LC_ALL
 
 usage() {
   cat <<'EOF'
-strings.sh version 2.0.0
+strings.sh version 2.1.0
 
 Usage: strings.sh [OPTIONS] [FILE...]
 
@@ -222,11 +223,11 @@ DIGARG=""
 DIGSET=0
 PC=""
 left=$#
-while [ $left -gt 0 ]; do
-  arg=$1; shift; left=`expr $left - 1`
+while [ "$left" -gt 0 ]; do
+  arg=$1; shift; left=`expr "$left" - 1`
   case $arg in
     --)
-      while [ $left -gt 0 ]; do set -- "$@" "$1"; shift; left=`expr $left - 1`; done ;;
+      while [ "$left" -gt 0 ]; do set -- "$@" "$1"; shift; left=`expr "$left" - 1`; done ;;
     --*)
       name=`expr "x$arg" : 'x--\([^=]*\)'`
       case $arg in
@@ -242,11 +243,11 @@ while [ $left -gt 0 ]; do
       case $long in
         '') bad "unrecognized option '$arg'" ;;
         bytes)
-          if [ $hasval = 1 ]; then length "$val"
-          elif [ $left -gt 0 ]; then length "$1"; shift; left=`expr $left - 1`
+          if [ "$hasval" = 1 ]; then length "$val"
+          elif [ "$left" -gt 0 ]; then length "$1"; shift; left=`expr "$left" - 1`
           else bad "option '--bytes' requires an argument"; fi ;;
         *)
-          if [ $hasval = 1 ]; then bad "option '--$long' doesn't allow an argument"; fi
+          if [ "$hasval" = 1 ]; then bad "option '--$long' doesn't allow an argument"; fi
           case $long in
             help) usage; exit 0 ;;
             print-file-name) NAMES=1 ;;
@@ -263,7 +264,7 @@ while [ $left -gt 0 ]; do
           h|H) usage; exit 0 ;;
           n)
             if [ -n "$rest" ]; then length "$rest"; rest=""
-            elif [ $left -gt 0 ]; then length "$1"; shift; left=`expr $left - 1`
+            elif [ "$left" -gt 0 ]; then length "$1"; shift; left=`expr "$left" - 1`
             else bad "option requires an argument -- 'n'"; fi ;;
           [0-9]) DIGARG=`expr "x$arg" : 'x-\(.*\)'`; DIGSET=1 ;;
           *) bad "invalid option -- '$c'" ;;
@@ -271,11 +272,11 @@ while [ $left -gt 0 ]; do
       done ;;
     *)
       set -- ${1+"$@"} "$arg"
-      if [ $left -gt 0 ] && [ -z "$PC" ]; then
+      if [ "$left" -gt 0 ] && [ -z "$PC" ]; then
         if posixly_correct; then PC=1; else PC=0; fi
       fi
-      if [ $left -gt 0 ] && [ "$PC" = 1 ]; then
-        while [ $left -gt 0 ]; do set -- "$@" "$1"; shift; left=`expr $left - 1`; done
+      if [ "$left" -gt 0 ] && [ "$PC" = 1 ]; then
+        while [ "$left" -gt 0 ]; do set -- "$@" "$1"; shift; left=`expr "$left" - 1`; done
       fi ;;
   esac
 done
