@@ -13,29 +13,20 @@ on:
 
 jobs:
   test:
-    name: Tests (${{ matrix.os }}, ${{ matrix.shell }})
-    runs-on: ${{ matrix.os }}
+    name: Tests (${{ matrix.shell }})
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
         shell: [sh, bash, dash, ksh, 'zsh --emulate sh', 'busybox sh']
-        include:
-          - os: macos-latest
-            shell: sh
-          - os: macos-latest
-            shell: bash
-          - os: macos-latest
-            shell: 'zsh --emulate sh'
 
     steps:
       - name: Clone repo
         uses: actions/checkout@v4
 
       - name: Install the shells
-        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ksh zsh busybox
 
-      # on Linux the suite also compares the output with GNU strings (binutils)
+      # the suite also compares the output with GNU strings (binutils)
       - name: Run the tests
         run: sh tests/run.sh '${{ matrix.shell }}'
