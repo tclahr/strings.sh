@@ -21,6 +21,8 @@ A lightweight, portable, and POSIX-compliant shell script that extracts printabl
 
 - File Name Prefixing: Includes a `-f` option to print the source file's name before each string, just like the original.
 
+- GNU Command Line: The options are read as GNU `strings` reads them: grouped (`-fn8`), after the files, abbreviated (`--print`), `-n` in octal or hexadecimal (`-n 010` is 8), with the same error messages and exit status.
+
 - No Compilation Needed: As a shell script, there's no need for a compiler or build process. Just download and run.
 
 ## 🚀 Installation
@@ -50,13 +52,20 @@ Print the sequences of printable characters in files (stdin by default).
 This is a shell implementation of the strings command.
 
 OPTIONS:
+  -a, --all               Scan the whole file (always done; for compatibility)
   -f, --print-file-name   Print the name of the file before each string
-  -n <number>             Set minimum string length (default: 4)
-  -h, --help              Show this help message and exit
+  -n <number>, --bytes=<number>, -<number>
+                          Set minimum string length (default: 4).
+                          0x... is hexadecimal, 0b... binary, 0... octal
+  -h, -H, --help          Show this help message and exit
+  --                      End of the options
 
 ARGUMENTS:
   FILE                    Input file path(s).
                           If no file is specified, reads from stdin.
+
+Options may come after the files, unless POSIXLY_CORRECT is set.
+Long options may be abbreviated (--print, --b=8).
 ```
 
 ### Examples

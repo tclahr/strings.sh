@@ -69,7 +69,7 @@ if (tr a b </dev/null) >/dev/null 2>&1; then
   SHBIN=`echo "$SH" | sed 's/ .*//'`
   for way in "od" "perl" "sed"; do
     case $way in sed) set -- sed od ;; *) set -- $way ;; esac
-    only "$SHBIN" sh awk nawk cat printf "$@"
+    only "$SHBIN" sh awk nawk cat printf expr ls "$@"
     if [ -h "$W/bin/$way" ] && { [ $way != sed ] || [ -h "$W/bin/od" ]; }; then :; else echo "SKIP $way (not here)"; continue; fi
     real_sh=$SH
     cat >"$W/with" <<EOT
@@ -97,6 +97,49 @@ $SH "$S" --bogus good >o 2>e; eq "unknown option: status" 1 "$?"
 eq "unknown option: message" 1 "`grep -c bogus e`"
 cp good ./-x; eq "-- ends the options" "$want" "`$SH "$S" -- -x`"
 eq "-h" "0:1" "`$SH "$S" -h >o; echo $?:\`grep -c '^Usage' o\``"
+
+# the command line of GNU strings (checked against GNU strings 2.44)
+# no digit after \000: old printf read \0001 as one octal escape
+printf 'abc\000abcd\000abcde\000abcdefghi\000' >l3
+# arg EXPECTED ARGS...: the strings of l3 joined by commas, or the message, with "P:" for the name
+arg() {
+  a_want=$1; shift
+  a_got=`$SH "$S" "$@" 2>&1 | sed -e 's#^[^ ]*strings\.sh: #P: #' -e '/^strings.sh version/,$d' | awk '{ printf "%s%s", s, $0; s = "," }'`
+  eq "args $*" "$a_want" "$a_got"
+}
+arg "abc,abcd,abcde,abcdefghi" -n3 l3
+arg "l3: abcde,l3: abcdefghi" -fn5 l3
+arg "abcde,abcdefghi" --bytes=5 l3
+arg "abcde,abcdefghi" --b 5 l3
+arg "abcde,abcdefghi" -5 l3
+arg "abcdefghi" -011 l3
+arg "abcde,abcdefghi" -n 0x5 l3
+arg "abc,abcd,abcde,abcdefghi" -n 0b11 l3
+arg "abcde,abcdefghi" -n ' +5' l3
+arg "abcde,abcdefghi" l3 -n 5
+arg "abcde,abcdefghi" -5 -n 3 l3
+arg "P: minimum string length is too small: 0" -4 -n 0 l3
+arg "P: minimum string length is too small: 0" -n 5 -0 l3
+arg "P: invalid integer argument 08" -n 08 l3
+arg "P: invalid integer argument 3 " -n '3 ' l3
+arg "P: invalid integer argument f3" -f3 l3
+arg "P: minimum string length is too big: -5" -n -5 l3
+arg "P: minimum string length 0xffffffff is too big" -n 0xffffffff l3
+arg "P: minimum string length is too big: 4294967296" -n 4294967296 l3
+arg "P: minimum string length is too small: " --bytes= l3
+arg "l3: abcd,l3: abcde,l3: abcdefghi" --p -a --a l3
+arg "P: option '--print-file-name' doesn't allow an argument" --p=x l3
+arg "P: option '--bytes' requires an argument" --b
+arg "P: option requires an argument -- 'n'" -fn
+arg "P: unrecognized option '--bogus=x'" --bogus=x l3
+arg "P: invalid option -- 'x'" -ax l3
+arg "abcd,abcde,abcdefghi" - l3 -
+arg "P: '-n': No such file,abcd,abcde,abcdefghi" -- -n l3
+arg "P: 'nope': No such file" nope
+arg "P: Warning: could not locate 'l3/x'.  reason: Not a directory" l3/x
+arg "P: Warning: '.' is a directory" .
+eq "args: only -" "1:1" "`$SH "$S" - <l3 2>e; echo $?:\`grep -c '^Usage' e\``"
+eq "POSIXLY_CORRECT" "1" "`POSIXLY_CORRECT=1; export POSIXLY_CORRECT; $SH "$S" l3 -n 3 2>&1 | grep -c \"'-n': No such file\"`"
 
 # against the system's strings
 if (strings -a good) >/dev/null 2>&1 && [ "`strings -a good`" = "$want" ]; then
