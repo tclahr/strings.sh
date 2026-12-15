@@ -1,6 +1,7 @@
 # strings.sh: A POSIX Shell Reimplementation of the 'strings' Command
 
 [![Shellcheck](https://github.com/tclahr/strings.sh/actions/workflows/shellcheck.yaml/badge.svg)](https://github.com/tclahr/strings.sh/actions/workflows/shellcheck.yaml)
+[![Tests](https://github.com/tclahr/strings.sh/actions/workflows/tests.yaml/badge.svg)](https://github.com/tclahr/strings.sh/actions/workflows/tests.yaml)
 [![GitHub License](https://img.shields.io/github/license/tclahr/strings.sh?color=blue)](https://github.com/tclahr/strings.sh/blob/main/LICENSE)
 
 A lightweight, portable, and POSIX-compliant shell script that extracts printable character sequences from any file. It serves as a simple, dependency-light alternative to the classic GNU/BSD `strings` utility, designed to run in minimal environments where `strings` may not be available.
@@ -9,7 +10,7 @@ A lightweight, portable, and POSIX-compliant shell script that extracts printabl
 
 - Highly Portable: Written in POSIX-compliant shell, ensuring it runs on a wide variety of Unix-like systems out of the box.
 
-- Dependency-Light: Uses `awk` and the first of `tr`, `perl`, `sed` or `od` that works on the system, so it also runs where `tr` is missing (VMware ESXi, old BusyBox devices).
+- Dependency-Light: Uses `awk`, `expr` and the first of `tr`, `perl`, `sed` or `od` that works on the system, so it also runs where `tr` is missing or broken (VMware ESXi, old BusyBox devices).
 
 - Standard `strings` Output: The same lines as `strings -a` in the C locale: runs of printable ASCII characters and TAB.
 
@@ -64,7 +65,7 @@ ARGUMENTS:
   FILE                    Input file path(s).
                           If no file is specified, reads from stdin.
 
-Options may come after the files, unless POSIXLY_CORRECT is set.
+Options may come after the files, unless POSIXLY_CORRECT is in the environment.
 Long options may be abbreviated (--print, --b=8).
 ```
 
@@ -88,7 +89,7 @@ Read from stdin as part of a pipeline:
 cat some_data.bin | strings.sh
 ```
 
-Set a minimum string length of 8 characters:
+Set a minimum string length of 8 characters (the same as `-n8`, `--bytes=8`, `-8` or `-n 010`):
 
 ```bash
 strings.sh -n 8 /path/to/your/file
@@ -112,9 +113,12 @@ _Example Output:_
 ## Tests
 
 ```bash
-sh tests/run.sh          # with sh
-sh tests/run.sh bash     # with another shell
+sh tests/run.sh                    # with sh
+sh tests/run.sh bash               # with another shell
+sh tests/run.sh 'zsh --emulate sh' # a shell with its options
 ```
+
+The suite also tries the other ways of reading the bytes (`od`, `perl`, `sed`) with the better tools hidden, and compares the output with the system's `strings -a` when it is GNU strings. It runs on every pull request to `main` that changes `strings.sh` or the tests, with sh, bash, dash, ksh, zsh and BusyBox sh.
 
 ## 🤝 Contributing
 

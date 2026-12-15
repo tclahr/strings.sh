@@ -32,7 +32,7 @@ ARGUMENTS:
   FILE                    Input file path(s).
                           If no file is specified, reads from stdin.
 
-Options may come after the files, unless POSIXLY_CORRECT is set.
+Options may come after the files, unless POSIXLY_CORRECT is in the environment.
 Long options may be abbreviated (--print, --b=8).
 
 EXIT STATUS:
